@@ -1,0 +1,132 @@
+@import "tailwindcss";
+
+@theme {
+  --color-canvas: #FAFAF8;
+  --color-card: #FFFFFF;
+  --color-ink: #111111;
+  --color-muted: #6B6B6B;
+  --color-accent: #C4562F;
+  --color-border-subtle: #EAEAEA;
+  --color-tint: #F2F0EC;
+  --color-on-dark: #FFFFFF;
+  --color-swatch-black: #1A1A1A;
+  --color-swatch-cream: #E8E2D5;
+  --color-swatch-camel: #B8926A;
+  --color-swatch-olive: #4A5240;
+
+  --font-headline: "Playfair Display", Georgia, serif;
+  --font-body: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "Red Hat Mono", monospace;
+
+  --radius-card: 16px;
+  --radius-media: 12px;
+  --radius-btn: 12px;
+
+  --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.06);
+  --shadow-media: 0 2px 10px rgba(0, 0, 0, 0.04);
+}
+
+@layer utilities {
+  .text-brand-title {
+    font-size: 34px;
+    line-height: 40px;
+    letter-spacing: 0.14em;
+    font-weight: 700;
+  }
+  .text-heading-lg {
+    font-size: 24px;
+    line-height: 30px;
+    letter-spacing: -0.02em;
+    font-weight: 700;
+  }
+  .text-heading-md {
+    font-size: 18px;
+    line-height: 24px;
+    letter-spacing: -0.01em;
+    font-weight: 600;
+  }
+  .text-title-sm {
+    font-size: 14px;
+    line-height: 20px;
+    letter-spacing: -0.01em;
+    font-weight: 600;
+  }
+  .text-body-md {
+    font-size: 14px;
+    line-height: 22px;
+    font-weight: 400;
+  }
+  .text-body-sm {
+    font-size: 12px;
+    line-height: 18px;
+    font-weight: 400;
+  }
+  .text-label-md {
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 600;
+  }
+  .text-label-xs {
+    font-size: 11px;
+    line-height: 16px;
+    font-weight: 600;
+  }
+}
+
+.material-symbols-outlined {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  line-height: 1 !important;
+  box-sizing: content-box;
+  overflow: hidden;
+  white-space: nowrap;
+  direction: ltr;
+  vertical-align: middle;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes editorial-glow {
+  0%, 100% {
+    text-shadow:
+      0 0 14px rgba(255, 255, 255, 0.85),
+      0 0 32px rgba(255, 232, 210, 0.65),
+      0 0 54px rgba(196, 86, 47, 0.55);
+  }
+  50% {
+    text-shadow:
+      0 0 22px rgba(255, 255, 255, 1),
+      0 0 44px rgba(255, 236, 215, 0.85),
+      0 0 72px rgba(196, 86, 47, 0.75);
+  }
+}
+
+.brand-glow {
+  animation: editorial-glow 3.2s ease-in-out infinite;
+}
+
+@keyframes logo-editorial-glow {
+  0%, 100% {
+    filter: invert(1)
+      drop-shadow(0 0 10px rgba(255, 255, 255, 0.75))
+      drop-shadow(0 0 24px rgba(255, 232, 210, 0.55))
+      drop-shadow(0 0 40px rgba(196, 86, 47, 0.45));
+  }
+  50% {
+    filter: invert(1)
+      drop-shadow(0 0 16px rgba(255, 255, 255, 0.95))
+      drop-shadow(0 0 34px rgba(255, 236, 215, 0.75))
+      drop-shadow(0 0 54px rgba(196, 86, 47, 0.65));
+  }
+}
+
+.logo-glow {
+  animation: logo-editorial-glow 3.2s ease-in-out infinite;
+}
