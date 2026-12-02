@@ -28,6 +28,8 @@
   --anim-stagger-drawer: 200ms;
   --anim-expand-duration: 400ms;
   --anim-buy-duration: 350ms;
+  --anim-slide-duration: 600ms;
+  --anim-slide-ease: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
 /* 1) HERO PAGE-LOAD SEQUENCE
@@ -470,6 +472,71 @@ html:not([dir='rtl']) .anim-drawer-side-out {
   animation: imgCrossFade 260ms var(--anim-ease);
 }
 
+/* Product gallery horizontal slide (Next: right -> left, Prev: left -> right) */
+@keyframes slideInFromRight {
+  0% {
+    opacity: 0.7;
+    transform: translateX(100%);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideOutToLeft {
+  0% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  100% {
+    opacity: 0.7;
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes slideInFromLeft {
+  0% {
+    opacity: 0.7;
+    transform: translateX(-100%);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideOutToRight {
+  0% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  100% {
+    opacity: 0.7;
+    transform: translateX(100%);
+  }
+}
+
+.anim-slide-in-next {
+  will-change: transform, opacity;
+  animation: slideInFromRight var(--anim-slide-duration) var(--anim-slide-ease) forwards;
+}
+
+.anim-slide-out-next {
+  will-change: transform, opacity;
+  animation: slideOutToLeft var(--anim-slide-duration) var(--anim-slide-ease) forwards;
+}
+
+.anim-slide-in-prev {
+  will-change: transform, opacity;
+  animation: slideInFromLeft var(--anim-slide-duration) var(--anim-slide-ease) forwards;
+}
+
+.anim-slide-out-prev {
+  will-change: transform, opacity;
+  animation: slideOutToRight var(--anim-slide-duration) var(--anim-slide-ease) forwards;
+}
+
 /* View Transitions API for Card -> Product Detail */
 ::view-transition-old(product-hero),
 ::view-transition-new(product-hero) {
@@ -525,7 +592,11 @@ html:not([dir='rtl']) .anim-drawer-side-out {
   .anim-price-pop,
   .anim-toast-in,
   .anim-product-exit,
-  .anim-img-fade {
+  .anim-img-fade,
+  .anim-slide-in-next,
+  .anim-slide-out-next,
+  .anim-slide-in-prev,
+  .anim-slide-out-prev {
     opacity: 1 !important;
     transform: none !important;
     animation: none !important;

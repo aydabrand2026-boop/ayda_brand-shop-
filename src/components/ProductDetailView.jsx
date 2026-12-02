@@ -1,14 +1,17 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { flyToCart } from '../animations';
 import { formatPriceDA } from '../data/catalog';
 import HeartButton from './HeartButton';
 
 const FALLBACK_GALLERY = [
-  '/images/promo-autumn.jpg',
-  '/images/cat-women.jpg',
-  '/images/prod-trench.jpg',
-  '/images/prod-knit.jpg',
+  './images/promo-autumn.jpg',
+  './images/cat-women.jpg',
+  './images/prod-trench.jpg',
+  './images/prod-knit.jpg',
 ];
+
+const AUTOPLAY_INTERVAL_MS = 3500;
+const SLIDE_DURATION_MS = 600;
 
 export default function ProductDetailView({
   product,
@@ -22,12 +25,19 @@ export default function ProductDetailView({
   onBack,
   onShowToast,
 }) {
-  const gallery = [
-    product.image,
-    ...FALLBACK_GALLERY.filter((img) => img !== product.image),
-  ].slice(0, 4);
+  const gallery = useMemo(
+    () =>
+      [
+        product.image,
+        ...FALLBACK_GALLERY.filter((img) => img !== product.image),
+      ].slice(0, 4),
+    [product.image]
+  );
 
-  const [activeImage, setActiveImage] = useState(gallery[0]);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [prevIndex, setPrevIndex] = useState(null);
+  const [slideDir, setSlideDir] = useState('next'); // 'next' | 'prev'
+  const [slideKey, setSlideKey] = useState(0);
   const [imgFadeKey, setImgFadeKey] = useState(0);
   const [selectedColor, setSelectedColor] = useState(
     product.colors[0]?.name || ''
@@ -47,17 +57,153 @@ export default function ProductDetailView({
 
   const mainImgRef = useRef(null);
   const headerCartRef = useRef(null);
+  const activeIndexRef = useRef(0);
+  const autoPlayStoppedRef = useRef(false);
+  const autoPlayTimerRef = useRef(null);
+  const slideCleanupTimerRef = useRef(null);
+  const touchStartXRef = useRef(null);
+
+  const activeImage = gallery[activeIndex] || gallery[0];
+  const prevImage = prevIndex !== null ? gallery[prevIndex] : null;
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
   }, [product.id]);
 
+  // Preload gallery images to prevent blank frames during transitions
+  useEffect(() => {
+    gallery.forEach((src) => {
+      const img = new Image();
+      img.src = src;
+    });
+  }, [gallery]);
+
+  const stopAutoPlayPermanently = useCallback(() => {
+    autoPlayStoppedRef.current = true;
+    if (autoPlayTimerRef.current) {
+      clearInterval(autoPlayTimerRef.current);
+      autoPlayTimerRef.current = null;
+    }
+  }, []);
+
+  const goToIndex = useCallback(
+    (targetIdx, direction, isManual = false) => {
+      if (isManual) {
+        stopAutoPlayPermanently();
+      }
+      const current = activeIndexRef.current;
+      if (targetIdx === current) return;
+
+      const reduced = window.matchMedia?.(
+        '(prefers-reduced-motion: reduce)'
+      ).matches;
+
+      if (slideCleanupTimerRef.current) {
+        clearTimeout(slideCleanupTimerRef.current);
+        slideCleanupTimerRef.current = null;
+      }
+
+      if (reduced) {
+        activeIndexRef.current = targetIdx;
+        setPrevIndex(null);
+        setActiveIndex(targetIdx);
+        return;
+      }
+
+      const resolvedDir =
+        direction || (targetIdx > current ? 'next' : 'prev');
+      setSlideDir(resolvedDir);
+      setPrevIndex(current);
+      activeIndexRef.current = targetIdx;
+      setActiveIndex(targetIdx);
+      setSlideKey((k) => k + 1);
+
+      slideCleanupTimerRef.current = setTimeout(() => {
+        setPrevIndex(null);
+        slideCleanupTimerRef.current = null;
+      }, SLIDE_DURATION_MS);
+    },
+    [stopAutoPlayPermanently]
+  );
+
+  // Auto-play every 3.5s, pausing when tab is hidden, resetting per product
+  useEffect(() => {
+    activeIndexRef.current = 0;
+    autoPlayStoppedRef.current = false;
+    setActiveIndex(0);
+    setPrevIndex(null);
+
+    const reduced = window.matchMedia?.(
+      '(prefers-reduced-motion: reduce)'
+    ).matches;
+    if (reduced || gallery.length <= 1) return undefined;
+
+    const startTimer = () => {
+      if (autoPlayTimerRef.current || autoPlayStoppedRef.current || document.hidden) {
+        return;
+      }
+      autoPlayTimerRef.current = setInterval(() => {
+        if (autoPlayStoppedRef.current || document.hidden) return;
+        const nextIdx = (activeIndexRef.current + 1) % gallery.length;
+        goToIndex(nextIdx, 'next', false);
+      }, AUTOPLAY_INTERVAL_MS);
+    };
+
+    const stopTimer = () => {
+      if (autoPlayTimerRef.current) {
+        clearInterval(autoPlayTimerRef.current);
+        autoPlayTimerRef.current = null;
+      }
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        stopTimer();
+      } else if (!autoPlayStoppedRef.current) {
+        startTimer();
+      }
+    };
+
+    startTimer();
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    return () => {
+      stopTimer();
+      if (slideCleanupTimerRef.current) {
+        clearTimeout(slideCleanupTimerRef.current);
+        slideCleanupTimerRef.current = null;
+      }
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
+  }, [product.id, gallery.length, goToIndex]);
+
   const isDiscounted = product.originalPrice !== null;
 
-  const handleSelectImage = (imgUrl) => {
-    if (imgUrl === activeImage) return;
-    setActiveImage(imgUrl);
-    setImgFadeKey((k) => k + 1);
+  const handleSelectImage = (targetIdx) => {
+    const dir = targetIdx > activeIndex ? 'next' : 'prev';
+    goToIndex(targetIdx, dir, true);
+  };
+
+  const handleTouchStart = (e) => {
+    touchStartXRef.current = e.touches?.[0]?.clientX ?? null;
+  };
+
+  const handleTouchEnd = (e) => {
+    if (touchStartXRef.current === null) return;
+    const endX = e.changedTouches?.[0]?.clientX;
+    if (typeof endX !== 'number') return;
+    const diff = endX - touchStartXRef.current;
+    touchStartXRef.current = null;
+    if (Math.abs(diff) < 36) return;
+
+    // Swipe left (diff < 0) -> next image (enters from right); swipe right -> prev image
+    if (diff < 0) {
+      const nextIdx = (activeIndex + 1) % gallery.length;
+      goToIndex(nextIdx, 'next', true);
+    } else {
+      const prevIdx = (activeIndex - 1 + gallery.length) % gallery.length;
+      goToIndex(prevIdx, 'prev', true);
+    }
   };
 
   const handleCopyLink = async () => {
@@ -169,16 +315,37 @@ export default function ProductDetailView({
           <section className="flex flex-col gap-3 md:col-span-6">
             <div
               data-product-hero-target
+              onTouchStart={handleTouchStart}
+              onTouchEnd={handleTouchEnd}
               className="relative h-[380px] md:h-[480px] w-full rounded-card overflow-hidden bg-card border border-border-subtle shadow-card"
               style={{ viewTransitionName: 'product-hero' }}
             >
+              {prevImage && (
+                <img
+                  key={`out-${slideKey}`}
+                  src={prevImage}
+                  alt=""
+                  aria-hidden="true"
+                  className={`absolute inset-0 w-full h-full object-cover ${product.imagePosition} ${
+                    slideDir === 'next'
+                      ? 'anim-slide-out-next'
+                      : 'anim-slide-out-prev'
+                  }`}
+                />
+              )}
               <img
                 ref={mainImgRef}
-                key={imgFadeKey}
+                key={`in-${slideKey}-${imgFadeKey}`}
                 src={activeImage}
                 alt={product.name}
-                className={`w-full h-full object-cover ${product.imagePosition} ${
-                  imgFadeKey > 0 ? 'anim-img-fade' : ''
+                className={`relative w-full h-full object-cover ${product.imagePosition} ${
+                  prevImage
+                    ? slideDir === 'next'
+                      ? 'anim-slide-in-next'
+                      : 'anim-slide-in-prev'
+                    : imgFadeKey > 0
+                      ? 'anim-img-fade'
+                      : ''
                 }`}
               />
               {product.badge && (
@@ -204,12 +371,12 @@ export default function ProductDetailView({
             {/* Thumbnail Strip */}
             <div className="grid grid-cols-4 gap-2.5">
               {gallery.map((imgUrl, idx) => {
-                const isActive = activeImage === imgUrl;
+                const isActive = activeIndex === idx;
                 return (
                   <button
                     key={`${imgUrl}-${idx}`}
                     type="button"
-                    onClick={() => handleSelectImage(imgUrl)}
+                    onClick={() => handleSelectImage(idx)}
                     className={`h-20 rounded-media overflow-hidden bg-tint shadow-media transition-all anim-tap ${
                       isActive
                         ? 'border-2 border-ink opacity-100'

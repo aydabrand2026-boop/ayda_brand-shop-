@@ -1,13 +1,13 @@
 export const HERO_DATA = {
-  backgroundImage: '/images/hero.jpg',
-  logoImage: '/images/logo.png',
+  backgroundImage: './images/hero.jpg',
+  logoImage: './images/logo.png',
   brandName: 'ayda.brand',
   tagline: 'Elegant designs · Premium fabrics · Timeless style',
   ctaLabel: 'Discover Collection',
 };
 
 export const PROMO_BANNER = {
-  image: '/images/promo-autumn.jpg',
+  image: './images/promo-autumn.jpg',
   title: 'Autumn Archive',
   subtitle: 'Curated seasonal essentials, up to 20% off.',
 };
@@ -16,22 +16,22 @@ export const CATEGORIES = [
   {
     id: 'women',
     name: 'Women',
-    image: '/images/cat-women.jpg',
+    image: './images/cat-women.jpg',
   },
   {
     id: 'men',
     name: 'Men',
-    image: '/images/cat-men.jpg',
+    image: './images/cat-men.jpg',
   },
   {
     id: 'kids',
     name: 'Kids',
-    image: '/images/cat-kids.jpg',
+    image: './images/cat-kids.jpg',
   },
   {
     id: 'accessories',
     name: 'Accessories',
-    image: '/images/cat-accessories.jpg',
+    image: './images/cat-accessories.jpg',
   },
 ];
 
@@ -48,7 +48,7 @@ export const PRODUCTS = [
     badge: { text: 'Best Seller', variant: 'neutral' },
     rating: 4.9,
     reviews: 128,
-    image: '/images/prod-trench.jpg',
+    image: './images/prod-trench.jpg',
     imagePosition: 'object-top',
     colors: [
       { name: 'Camel', hex: '#B8926A' },
@@ -72,7 +72,7 @@ export const PRODUCTS = [
     badge: { text: '-20%', variant: 'accent' },
     rating: 4.8,
     reviews: 94,
-    image: '/images/prod-knit.jpg',
+    image: './images/prod-knit.jpg',
     imagePosition: 'object-top',
     colors: [
       { name: 'Terracotta', hex: '#C4562F' },
@@ -96,7 +96,7 @@ export const PRODUCTS = [
     badge: { text: 'New', variant: 'neutral' },
     rating: 4.7,
     reviews: 63,
-    image: '/images/prod-overshirt.jpg',
+    image: './images/prod-overshirt.jpg',
     imagePosition: 'object-top',
     colors: [
       { name: 'Obsidian Black', hex: '#1A1A1A' },
@@ -119,7 +119,7 @@ export const PRODUCTS = [
     badge: { text: '-15%', variant: 'accent' },
     rating: 4.9,
     reviews: 81,
-    image: '/images/prod-blazer.jpg',
+    image: './images/prod-blazer.jpg',
     imagePosition: 'object-top',
     colors: [
       { name: 'Warm Cream', hex: '#E8E2D5' },
@@ -143,7 +143,7 @@ export const PRODUCTS = [
     badge: { text: 'New', variant: 'neutral' },
     rating: 5.0,
     reviews: 42,
-    image: '/images/prod-midi-dress.jpg',
+    image: './images/prod-midi-dress.jpg',
     imagePosition: 'object-top',
     colors: [
       { name: 'Obsidian Black', hex: '#1A1A1A' },
@@ -167,7 +167,7 @@ export const PRODUCTS = [
     badge: { text: 'New', variant: 'neutral' },
     rating: 4.8,
     reviews: 57,
-    image: '/images/prod-silk-blouse.jpg',
+    image: './images/prod-silk-blouse.jpg',
     imagePosition: 'object-top',
     colors: [
       { name: 'Warm Cream', hex: '#E8E2D5' },
@@ -190,7 +190,7 @@ export const PRODUCTS = [
     badge: { text: 'New', variant: 'neutral' },
     rating: 4.9,
     reviews: 73,
-    image: '/images/prod-kaftan.jpg',
+    image: './images/prod-kaftan.jpg',
     imagePosition: 'object-top',
     colors: [
       { name: 'Obsidian Black', hex: '#1A1A1A' },
@@ -214,7 +214,7 @@ export const PRODUCTS = [
     badge: { text: 'New', variant: 'neutral' },
     rating: 4.9,
     reviews: 112,
-    image: '/images/cat-accessories.jpg',
+    image: './images/cat-accessories.jpg',
     imagePosition: 'object-center',
     colors: [
       { name: 'Camel', hex: '#B8926A' },
