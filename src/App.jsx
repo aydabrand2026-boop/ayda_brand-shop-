@@ -407,7 +407,7 @@ export default function App() {
             <img
               src={HERO_DATA.logoImage}
               alt="ayda.brand logo"
-              className="w-24 h-24 object-contain mix-blend-screen logo-glow"
+              className="w-32 h-32 md:w-36 md:h-36 object-contain mix-blend-screen logo-glow"
             />
           </div>
 
