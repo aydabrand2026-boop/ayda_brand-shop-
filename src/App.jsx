@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { initScrollAnimations, runFlipExpand } from './animations';
 import CartDrawer from './components/CartDrawer';
+import CheckoutView from './components/CheckoutView';
 import MenuDrawer from './components/MenuDrawer';
 import ProductCard from './components/ProductCard';
 import ProductDetailView from './components/ProductDetailView';
@@ -45,6 +46,7 @@ export default function App() {
   const [isWishlistOpen, setIsWishlistOpen] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
   const [infoToast, setInfoToast] = useState('');
   const [cartPopping, setCartPopping] = useState(false);
 
@@ -160,7 +162,7 @@ export default function App() {
 
   const handleBuyNow = (product, color, size) => {
     addToBag(product, color, size);
-    setIsCartOpen(true);
+    setIsCheckoutOpen(true);
   };
 
   const updateCartQty = (target, delta) => {
@@ -314,7 +316,13 @@ export default function App() {
 
   return (
     <>
-      {selectedProduct ? (
+      {isCheckoutOpen ? (
+        <CheckoutView
+          items={cartItems}
+          onBack={() => setIsCheckoutOpen(false)}
+          onOrderComplete={() => setCartItems([])}
+        />
+      ) : selectedProduct ? (
         <ProductDetailView
           product={selectedProduct}
           isWishlisted={wishlistIds.includes(selectedProduct.id)}
@@ -826,6 +834,7 @@ export default function App() {
         onUpdateQty={updateCartQty}
         onRemove={removeFromCart}
         onClearCart={() => setCartItems([])}
+        onProceedToCheckout={() => setIsCheckoutOpen(true)}
       />
 
       <WishlistDrawer

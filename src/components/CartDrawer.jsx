@@ -10,6 +10,7 @@ export default function CartDrawer({
   onUpdateQty,
   onRemove,
   onClearCart,
+  onProceedToCheckout,
 }) {
   const [rendered, setRendered] = useState(isOpen);
   const [closing, setClosing] = useState(false);
@@ -372,7 +373,14 @@ export default function CartDrawer({
             {step === 'bag' ? (
               <button
                 type="button"
-                onClick={() => setStep('checkout')}
+                onClick={() => {
+                  if (onProceedToCheckout) {
+                    requestClose();
+                    setTimeout(() => onProceedToCheckout(), CLOSE_MS);
+                  } else {
+                    setStep('checkout');
+                  }
+                }}
                 className="w-full bg-ink text-on-dark font-body text-label-md py-3.5 rounded-full hover:opacity-90 transition-opacity anim-tap"
               >
                 Proceed to Checkout
