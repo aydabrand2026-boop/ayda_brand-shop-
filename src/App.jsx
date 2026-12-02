@@ -334,6 +334,8 @@ export default function App() {
         <img
           src={HERO_DATA.backgroundImage}
           alt="ayda.brand Exclusive Collection 2026"
+          fetchPriority="high"
+          decoding="async"
           className="absolute inset-0 w-full h-full object-cover object-center anim-hero-bg"
         />
         <div className="absolute inset-0 bg-gradient-to-b from-ink/55 via-ink/45 to-ink/75" />
@@ -407,6 +409,8 @@ export default function App() {
             <img
               src={HERO_DATA.logoImage}
               alt="ayda.brand logo"
+              fetchPriority="high"
+              decoding="async"
               className="w-32 h-32 md:w-36 md:h-36 object-contain mix-blend-screen logo-glow"
             />
           </div>
